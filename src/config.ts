@@ -1,22 +1,36 @@
 // Edit these lists to change what the feed pulls in.
 
+// News-style sources (dev.to, Lobsters, RSS) are disabled on purpose: the feed is for things to build.
+// Their adapters still exist; add a name here to re-enable one.
+export const ENABLED_SOURCES = ["hackernews", "github", "reddit"] as const;
+
+// Items scoring below this "buildability" (0..1) are dropped at ingest and hidden in the feed.
+export const MIN_RELEVANCE = 0.5;
+
 export const REDDIT_SUBS: { sub: string; lang: "en" | "de" }[] = [
-  { sub: "SideProject", lang: "en" },
   { sub: "ClaudeAI", lang: "en" },
   { sub: "ClaudeCode", lang: "en" },
+  { sub: "SideProject", lang: "en" },
   { sub: "AppIdeas", lang: "en" },
+  { sub: "SaaS", lang: "en" },
+  { sub: "microsaas", lang: "en" },
+  { sub: "indiehackers", lang: "en" },
+  { sub: "automation", lang: "en" },
+  { sub: "n8n", lang: "en" },
   { sub: "selfhosted", lang: "en" },
-  { sub: "webdev", lang: "en" },
-  { sub: "LocalLLaMA", lang: "en" },
+  { sub: "homeautomation", lang: "en" },
   { sub: "de_EDV", lang: "de" },
-  { sub: "informatik", lang: "de" },
+  { sub: "Finanzen", lang: "de" },
+  { sub: "selbststaendig", lang: "de" },
+  { sub: "programmieren", lang: "de" },
 ];
 
 export const GITHUB_QUERIES: string[] = [
   "topic:claude-code",
   "topic:mcp-server",
-  "claude skills in:name,description",
-  "stars:>50", // anything new and popular
+  "topic:ai-agents stars:>20",
+  "claude in:name,description stars:>10",
+  "self-hosted automation in:description stars:>30",
 ];
 
 export const DEVTO_TAGS: string[] = ["showdev", "sideprojects", "claude", "ai", "opensource", "webdev"];
@@ -24,7 +38,7 @@ export const DEVTO_TAGS: string[] = ["showdev", "sideprojects", "claude", "ai", 
 export const HN_QUERIES: { query: string; tags: string }[] = [
   { query: "", tags: "show_hn" },
   { query: "claude code", tags: "story" },
-  { query: "mcp server", tags: "story" },
+  { query: "i built", tags: "story" },
 ];
 
 export const RSS_FEEDS: { name: string; url: string; lang: "en" | "de"; popularity: number }[] = [

@@ -1,4 +1,5 @@
 import { clearCookie, makeSession, readCookie, sessionCookie, timingSafeEqual, verifySession } from "./auth";
+import { MIN_RELEVANCE } from "./config";
 import { runIngest, SOURCE_NAMES, sourceForHour } from "./ingest";
 import { affinityKeys, DECISION_WEIGHT, rank } from "./rank";
 import type { Decision, Env } from "./types";
@@ -6,6 +7,7 @@ import type { Decision, Env } from "./types";
 const json = (data: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers } });
 
+const FEED_TAGS = new Set(["business", "life", "automation", "claude-code", "mcp"]);
 const STATUSES = new Set(["idea", "started", "built"]);
 const DECISIONS = new Set<Decision>(["keep", "discard", "super"]);
 
@@ -39,8 +41,13 @@ async function feed(env: Env, url: URL) {
   const lang = url.searchParams.get("lang");
   const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 20));
   const exclude = (url.searchParams.get("exclude") ?? "").split(",").filter((s) => /^[0-9a-f]{24}$/.test(s)).slice(0, 100);
-  const where = ["s.item_id IS NULL"];
-  const binds: unknown[] = [];
+  const where = ["s.item_id IS NULL", "i.relevance >= ?"];
+  const binds: unknown[] = [MIN_RELEVANCE];
+  const topic = url.searchParams.get("tag");
+  if (topic && FEED_TAGS.has(topic)) {
+    where.push("i.tags LIKE ?");
+    binds.push(`%"${topic}"%`);
+  }
   if (lang === "en" || lang === "de") {
     where.push("i.lang = ?");
     binds.push(lang);
@@ -191,7 +198,8 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
   if (path === "/api/stats" && req.method === "GET") return stats(env);
   if (path === "/api/ingest" && req.method === "POST") {
     const which = url.searchParams.get("source");
-    const sources = which && SOURCE_NAMES.includes(which) ? [which] : SOURCE_NAMES;
+    if (which && !SOURCE_NAMES.includes(which)) return json({ error: "unknown source" }, 400);
+    const sources = which ? [which] : SOURCE_NAMES;
     return json({ stats: await runIngest(env, sources) });
   }
   return json({ error: "not found" }, 404);

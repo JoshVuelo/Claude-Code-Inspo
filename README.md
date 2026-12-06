@@ -6,7 +6,7 @@ Runs entirely on the Cloudflare free plan: one Worker (API + static PWA) and one
 
 ## Sources
 
-Hacker News (Show HN, "claude code", "mcp server"), GitHub (new repos: `claude-code`, `mcp-server`, skills, anything popular), dev.to, Lobsters, Reddit (EN + DE subreddits, RSS fallback), and RSS feeds (heise developer, golem, t3n, Simon Willison). Edit `src/config.ts` to change them.
+Hacker News (Show HN, "claude code", "i built"), GitHub (new repos: `claude-code`, `mcp-server`, agents, self-hosted automation) and Reddit (EN: ClaudeAI, SideProject, SaaS, automation, n8n, selfhosted…; DE: de_EDV, Finanzen, selbststaendig, programmieren). News sources (dev.to, Lobsters, RSS) are off; flip them back on in `src/config.ts` (`ENABLED_SOURCES`). Items scoring under `MIN_RELEVANCE` are dropped.
 
 An hourly cron ingests one source per run (rotation), so each source refreshes every 6 hours and each run stays inside free-plan limits. "Fetch new ideas now" on the empty screen pulls all sources on demand.
 

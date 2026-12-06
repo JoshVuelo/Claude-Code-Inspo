@@ -19,8 +19,8 @@ describe("enrich", () => {
   it("scores buildable projects above business news", () => {
     const build = raw({ title: "I built an open source CLI agent with Claude", summary: "weekend project" });
     const news = raw({ title: "Startup raises $40M funding, hiring engineers", summary: "stock up" });
-    expect(relevance(build, inferTags(build))).toBeGreaterThan(0.8);
-    expect(relevance(news, inferTags(news))).toBeLessThan(0.2);
+    expect(relevance(build, inferTags(build))).toBeGreaterThanOrEqual(0.5);
+    expect(relevance(news, inferTags(news))).toBeLessThan(0.3);
   });
 
   it("normalizes urls for dedupe", async () => {

@@ -34,6 +34,13 @@
       </div>
       <span id="remaining" class="muted"></span>
     </header>
+    <div class="chips wrap" id="topics" role="radiogroup" aria-label="Topic">
+      <button class="chip" data-tag="" aria-pressed="true">Everything</button>
+      <button class="chip" data-tag="business" aria-pressed="false">Business</button>
+      <button class="chip" data-tag="life" aria-pressed="false">Life</button>
+      <button class="chip" data-tag="automation" aria-pressed="false">Automation</button>
+      <button class="chip" data-tag="claude-code" aria-pressed="false">Claude Code</button>
+    </div>
     <div id="stack" class="stack" aria-live="polite"></div>
     <div id="empty" class="empty" hidden>
       <p>You're all caught up.</p>

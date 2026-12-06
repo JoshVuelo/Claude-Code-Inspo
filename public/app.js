@@ -10,6 +10,7 @@ const safeUrl = (u) => (/^https?:\/\//i.test(u) ? u : "#");
 
 const state = {
   lang: localStorage.getItem("lang") || "all",
+  topic: localStorage.getItem("topic") || "",
   queue: [], // cards waiting to be shown
   seen: new Set(),
   loading: false,
@@ -74,7 +75,7 @@ async function loadFeed() {
   state.loading = true;
   try {
     const exclude = [...state.queue.map((c) => c.id), ...pending.map((p) => p.id)].join(",");
-    const data = await api(`/api/feed?limit=20&lang=${state.lang}&exclude=${exclude}`);
+    const data = await api(`/api/feed?limit=20&lang=${state.lang}&tag=${state.topic}&exclude=${exclude}`);
     for (const it of data.items) if (!state.seen.has(it.id)) { state.seen.add(it.id); state.queue.push(it); }
     $("#remaining").textContent = data.remaining ? `${data.remaining} new` : "";
     render();
@@ -300,12 +301,21 @@ $("#login-form").onsubmit = async (e) => {
 };
 $("#logout").onclick = async () => { await api("/api/logout", { method: "POST" }); show("login"); };
 document.querySelectorAll("#nav button").forEach((b) => (b.onclick = () => show(b.dataset.view)));
-document.querySelectorAll("#swipe .chip").forEach((b) => {
+document.querySelectorAll("#topics .chip").forEach((b) => {
+  b.setAttribute("aria-pressed", String(b.dataset.tag === state.topic));
+  b.onclick = () => {
+    state.topic = b.dataset.tag;
+    localStorage.setItem("topic", state.topic);
+    document.querySelectorAll("#topics .chip").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    state.queue = []; state.seen.clear(); render();
+  };
+});
+document.querySelectorAll(".bar .chip").forEach((b) => {
   b.setAttribute("aria-pressed", String(b.dataset.lang === state.lang));
   b.onclick = () => {
     state.lang = b.dataset.lang;
     localStorage.setItem("lang", state.lang);
-    document.querySelectorAll("#swipe .chip").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    document.querySelectorAll(".bar .chip").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     state.queue = []; state.seen.clear(); render();
   };
 });
@@ -317,7 +327,7 @@ $("#btn-open").onclick = () => state.queue[0] && open(safeUrl(state.queue[0].url
 $("#refresh").onclick = async () => {
   // One source per request keeps each Worker invocation within free-plan CPU limits.
   let saved = 0;
-  for (const src of ["hackernews", "github", "devto", "lobsters", "reddit", "rss"]) {
+  for (const src of ["hackernews", "github", "reddit"]) {
     toast(`Fetching ${src}…`);
     try { saved += (await api(`/api/ingest?source=${src}`, { method: "POST" })).stats.saved || 0; } catch (e) { if (e.message === "unauthorized") return; }
   }

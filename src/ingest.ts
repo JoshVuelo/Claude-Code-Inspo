@@ -1,4 +1,4 @@
-import { MAX_AGE_DAYS, RETENTION_DAYS } from "./config";
+import { ENABLED_SOURCES, MAX_AGE_DAYS, MIN_RELEVANCE, RETENTION_DAYS } from "./config";
 import { enrich } from "./enrich";
 import { fetchDevto } from "./sources/devto";
 import { fetchGithub } from "./sources/github";
@@ -19,7 +19,7 @@ export const SOURCES: Record<string, SourceFn> = {
   rss: () => fetchRss(fetch),
 };
 
-export const SOURCE_NAMES = Object.keys(SOURCES);
+export const SOURCE_NAMES: string[] = [...ENABLED_SOURCES];
 
 /** Each hourly cron run handles one source, keeping CPU per run small on the free plan. */
 export function sourceForHour(date: Date): string {
@@ -32,6 +32,7 @@ export async function dedupe(raw: RawItem[], now: number): Promise<Item[]> {
   for (const r of raw) {
     if (!r.title || !r.url || !(r.publishedAt >= minTs)) continue;
     const it = await enrich(r);
+    if (it.relevance < MIN_RELEVANCE) continue;
     const prev = byId.get(it.id);
     if (!prev || it.popularity > prev.popularity) byId.set(it.id, it);
   }

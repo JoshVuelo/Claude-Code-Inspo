@@ -31,6 +31,8 @@ const TAG_RULES: [string, RegExp][] = [
   ["game", /\bgames?\b|\bspiel/],
   ["productivity", /\bproductiv|\bnotes?\b|\btodo\b|\bcalendar\b|\bproduktiv/],
   ["security", /\bsecurity\b|\bvulnerab|\bauth\b|\bsicherheit|\bprivacy\b|\bdatenschutz/],
+  ["business", /\bsaas\b|\bmrr\b|\brevenue\b|\bcustomers?\b|\bstartup\b|\bmicro-?saas\b|\bpaying\b|\bmonetiz|\bpricing\b|\bumsatz\b|\bkunden\b|\bselbstst[aä]ndig|\binvoice|\brechnung/],
+  ["life", /\bpersonal\b|\bfamily\b|\bbudget\b|\bhabits?\b|\brecipes?\b|\bhome\b|\bhealth\b|\bfinance|\btravel\b|\bparents?\b|\bprivat\b|\bhaushalt|\bfamilie\b|\breceipts?\b|\bfitness\b|\bmeal\b|\bphotos?\b/],
   ["side-project", /\bside ?project|\bi (built|made|created)\b|\bshow hn\b|\bweekend project|\bhabe .* gebaut|\bselbst gebaut/],
   ["open-source", /\bopen[- ]?source\b|\bmit licen|\bgithub\.com\//],
 ];
@@ -38,8 +40,10 @@ const TAG_RULES: [string, RegExp][] = [
 const LANG_TAGS = new Set(["python", "typescript", "javascript", "rust", "go", "swift", "kotlin", "java", "c++", "c#", "ruby", "php", "zig", "elixir"]);
 
 // Signals that something is buildable inspiration vs. plain news.
-const POSITIVE = /\bi (built|made|created|wrote)\b|\bshow hn\b|\bopen[- ]?source\b|\btool\b|\bapp\b|\bcli\b|\bplugin\b|\bextension\b|\bmcp\b|\bagent|\bautomat|\bweekend\b|\bidea\b|\bidee\b|\bprototype\b|\bgebaut\b|\bselbst\b|\bhow i\b|\btutorial\b|\bclaude\b/g;
-const NEGATIVE = /\bhiring\b|\blayoffs?\b|\bfunding\b|\braises \$|\bipo\b|\bstock\b|\bkurs\b|\baktie|\belection\b|\bwahl\b|\blawsuit\b|\bklage\b|\bangebot\b|\bdeal\b|\brabatt|\bsale\b|\bjob\b|\bstellen/g;
+const BUILD = /\bi (built|made|created|wrote|launched|automated)\b|\bshow hn\b|\bside ?project\b|\bweekend project\b|\bmy (first|new) (app|tool|bot)\b|\bgebaut\b|\bentwickelt\b|\bhow i\b|\bwe built\b/;
+const TOOL = /\b(tool|app|cli|plugin|extension|bot|script|automation|workflow|agent|mcp|dashboard|saas|template|skill|pipeline|scraper|assistant|tracker)s?\b/;
+const VALUE = /\bsaves? (me )?(hours|time)\b|\bautomates?\b|\breplaces?\b|\bmrr\b|\brevenue\b|\bcustomers?\b|\bpaying\b|\bbudget\b|\binvoice|\breceipts?\b|\bevery (day|week|morning)\b|\bspart zeit\b|\bautomatisiert\b|\bkunden\b|\bproblem\b/;
+const NEGATIVE = /\bhiring\b|\blayoffs?\b|\bfunding\b|\braises \$|\bipo\b|\bstock\b|\bkurs\b|\baktie|\belection\b|\bwahl\b|\blawsuit\b|\bklage\b|\bangebot\b|\bdeal\b|\brabatt|\bsale\b|\bjob\b|\bstellen\b|\bnews\b|\bwhy\b.*\b(wrong|bad|dead)\b|\bopinion\b|\bwarum\b|\brant\b|\bmegathread\b|\bdiscussion\b|\bweekly\b|\bquestion\b|\bhelp\b|\bfrage\b|\bhilfe\b|\?\s*$/;
 
 export function inferTags(raw: RawItem): string[] {
   const text = `${raw.title} ${raw.summary} ${raw.tags.join(" ")}`.toLowerCase();
@@ -55,12 +59,16 @@ export function inferTags(raw: RawItem): string[] {
 /** 0..1: how likely this is something you could build or riff on with Claude Code. */
 export function relevance(raw: RawItem, tags: string[]): number {
   const text = `${raw.title} ${raw.summary}`.toLowerCase();
-  const pos = text.match(POSITIVE)?.length ?? 0;
-  const neg = text.match(NEGATIVE)?.length ?? 0;
-  let s = 0.3 + 0.12 * Math.min(pos, 4) - 0.2 * Math.min(neg, 3);
-  if (raw.source === "github" || tags.includes("show-hn") || tags.includes("side-project")) s += 0.2;
-  if (tags.includes("claude-code") || tags.includes("mcp")) s += 0.2;
-  if (!raw.summary) s -= 0.1;
+  const title = raw.title.toLowerCase();
+  let s = 0.15;
+  if (BUILD.test(text)) s += 0.2;
+  if (TOOL.test(text)) s += 0.15;
+  if (VALUE.test(text)) s += 0.15;
+  if (tags.includes("claude-code") || tags.includes("mcp") || tags.includes("claude")) s += 0.15;
+  if (raw.source === "github" && raw.summary) s += 0.1;
+  if (tags.includes("business") || tags.includes("life")) s += 0.05;
+  if (NEGATIVE.test(title)) s -= 0.3;
+  if (!raw.summary && raw.source !== "github") s -= 0.1;
   return Math.max(0, Math.min(1, Math.round(s * 100) / 100));
 }
 
