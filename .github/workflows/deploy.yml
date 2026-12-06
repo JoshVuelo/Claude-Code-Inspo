@@ -1,0 +1,39 @@
+name: Deploy to Cloudflare
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Check Cloudflare credentials
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN repository secret (see README > Deploy)."
+            exit 1
+          fi
+      - name: Apply D1 migrations
+        run: npx wrangler d1 migrations apply swipe-inspo-db --remote
+      - name: Deploy Worker
+        run: npx wrangler deploy
+      - name: Set app password
+        env:
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+        if: env.APP_PASSWORD != ''
+        run: printf '%s' "$APP_PASSWORD" | npx wrangler secret put APP_PASSWORD
+      - name: Set GitHub search token (optional)
+        env:
+          INSPO_GITHUB_TOKEN: ${{ secrets.INSPO_GITHUB_TOKEN }}
+        if: env.INSPO_GITHUB_TOKEN != ''
+        run: printf '%s' "$INSPO_GITHUB_TOKEN" | npx wrangler secret put GITHUB_TOKEN

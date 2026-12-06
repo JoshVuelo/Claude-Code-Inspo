@@ -1,5 +1,7 @@
 # Swipe Inspo: first concept
 
+> **Decisions (2026-12-06):** single user, PWA, English + German content, focus on things to build with Claude Code, "keep" saves to the in-app library only, zero cost. Stack changed to **Cloudflare Workers + D1 + Cron** (Netlify/Supabase quotas exhausted). No paid AI: tagging and ranking are heuristic. See README for what was built.
+
 A personal "Tinder for coding ideas". A scheduled job pulls fresh project ideas, repos and discussions from developer platforms, an AI step turns each into a short idea card, and you swipe right to keep or left to discard. Your swipes train the ranking so the feed gets more "you" over time.
 
 ## Core loop

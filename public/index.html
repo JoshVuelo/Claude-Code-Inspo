@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Swipe Inspo" />
+  <title>Swipe Inspo</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <section id="login" class="view" hidden>
+    <form id="login-form" class="login">
+      <img src="/icons/icon.svg" alt="" width="72" height="72" />
+      <h1>Swipe Inspo</h1>
+      <p>Ideas to build with Claude Code.</p>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Password" required />
+      <button type="submit">Unlock</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="swipe" class="view" hidden>
+    <header class="bar">
+      <div class="chips" role="radiogroup" aria-label="Language">
+        <button class="chip" data-lang="all" aria-pressed="true">All</button>
+        <button class="chip" data-lang="en" aria-pressed="false">EN</button>
+        <button class="chip" data-lang="de" aria-pressed="false">DE</button>
+      </div>
+      <span id="remaining" class="muted"></span>
+    </header>
+    <div id="stack" class="stack" aria-live="polite"></div>
+    <div id="empty" class="empty" hidden>
+      <p>You're all caught up.</p>
+      <button id="refresh" class="ghost">Fetch new ideas now</button>
+    </div>
+    <div class="actions">
+      <button id="btn-undo" class="round small" title="Undo (Backspace)" aria-label="Undo">↺</button>
+      <button id="btn-discard" class="round no" title="Discard (←)" aria-label="Discard">✕</button>
+      <button id="btn-super" class="round star" title="Build this (↑)" aria-label="Build this">★</button>
+      <button id="btn-keep" class="round yes" title="Keep (→)" aria-label="Keep">♥</button>
+      <button id="btn-open" class="round small" title="Open (Enter)" aria-label="Open source">↗</button>
+    </div>
+  </section>
+
+  <section id="library" class="view" hidden>
+    <header class="bar">
+      <input id="lib-search" type="search" placeholder="Search library…" />
+      <select id="lib-status" aria-label="Status">
+        <option value="">All</option>
+        <option value="idea">Idea</option>
+        <option value="started">Started</option>
+        <option value="built">Built</option>
+      </select>
+      <a class="ghost small-link" href="/api/library/export.md" download>Export .md</a>
+    </header>
+    <div id="lib-tags" class="chips wrap"></div>
+    <ul id="lib-list" class="lib"></ul>
+  </section>
+
+  <section id="stats" class="view" hidden>
+    <div id="stats-body" class="stats"></div>
+    <button id="logout" class="ghost">Log out</button>
+  </section>
+
+  <nav id="nav" class="nav" hidden>
+    <button data-view="swipe" aria-current="page">Swipe</button>
+    <button data-view="library">Library <span id="lib-count" class="badge"></span></button>
+    <button data-view="stats">Taste</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
